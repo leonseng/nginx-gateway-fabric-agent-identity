@@ -2,8 +2,6 @@
 
 set -e
 
-NAMESPACE="nginx-gateway"
-
 ENV_FILE="$(dirname "$0")/../.env"
 if [ -f "${ENV_FILE}" ]; then
     source "${ENV_FILE}"
@@ -22,7 +20,7 @@ fi
 
 echo "Installing NGINX Gateway Fabric ${NGF_VERSION}..."
 
-kubectl create namespace "${NAMESPACE}"
+kubectl create namespace nginx-gateway
 
 kubectl kustomize "https://github.com/nginx/nginx-gateway-fabric/config/crd/gateway-api/experimental?ref=${NGF_VERSION}" | kubectl apply --server-side -f -
 
@@ -30,6 +28,6 @@ kubectl apply --server-side -f "https://raw.githubusercontent.com/nginx/nginx-ga
 
 kubectl apply -f "https://raw.githubusercontent.com/nginx/nginx-gateway-fabric/${NGF_VERSION}/deploy/experimental/deploy.yaml"
 
-kubectl wait --for=condition=available --timeout=300s deployment/nginx-gateway -n "${NAMESPACE}"
+kubectl wait --for=condition=available --timeout=300s deployment/nginx-gateway -n nginx-gateway
 
 echo "NGINX Gateway Fabric ${NGF_VERSION} installed successfully."
