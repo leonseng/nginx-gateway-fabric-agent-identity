@@ -1,0 +1,34 @@
+# Gateway with mTLS: requires clients to present a valid certificate
+# signed by a trusted CA before any request is routed.
+#
+# See: https://docs.nginx.com/nginx-gateway-fabric/traffic-security/client-validation/
+apiVersion: gateway.networking.k8s.io/v1
+kind: Gateway
+metadata:
+  name: gateway
+  namespace: nginx-gateway
+spec:
+  gatewayClassName: nginx
+  listeners:
+    - name: https-mtls
+      port: 443
+      protocol: HTTPS
+      hostname: "*.example.com"
+      tls:
+        mode: Terminate
+        certificateRefs:
+          - name: gateway-tls
+      allowedRoutes:
+        namespaces:
+          from: All
+  # Frontend TLS: client certificate validation
+  tls:
+    frontend:
+      default:
+        validation:
+          caCertificateRefs:
+            - kind: Secret
+              group: ""
+              name: agent-ca
+              namespace: nginx-gateway
+          mode: AllowValidOnly

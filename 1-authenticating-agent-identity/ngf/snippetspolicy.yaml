@@ -1,0 +1,22 @@
+# SnippetsPolicy: Gateway-wide SPIFFE identity extraction and forwarding.
+# Extracts the caller's SPIFFE ID from the verified mTLS client certificate
+# SAN URI and forwards X-Client-SPIFFE-ID to every upstream behind this Gateway
+# (overwriting any client-supplied header to prevent spoofing).
+apiVersion: gateway.nginx.org/v1alpha1
+kind: SnippetsPolicy
+metadata:
+  name: agent-identity
+  namespace: nginx-gateway
+spec:
+  targetRefs:
+    - group: gateway.networking.k8s.io
+      kind: Gateway
+      name: gateway
+  snippets:
+    - context: http
+      value: |
+        js_import identity from /etc/nginx/njs/extract-identity.js;
+        js_set $client_spiffe_id identity.setIdentityHeaders;
+    - context: http.server.location
+      value: |
+        proxy_set_header X-Client-SPIFFE-ID $client_spiffe_id;
