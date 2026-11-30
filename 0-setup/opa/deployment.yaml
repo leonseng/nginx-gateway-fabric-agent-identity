@@ -21,6 +21,9 @@ spec:
             - "run"
             - "--server"
             - "--addr=0.0.0.0:8181"
+            - "--watch"
+            - "--ignore=.*"
+            - "/policies"
           ports:
             - name: http
               containerPort: 8181
@@ -30,3 +33,28 @@ spec:
               port: 8181
             initialDelaySeconds: 2
             periodSeconds: 5
+          volumeMounts:
+            - name: policies
+              mountPath: /policies
+              readOnly: true
+      volumes:
+        - name: policies
+          configMap:
+            name: opa-policy
+            optional: true
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: opa
+  labels:
+    app: opa
+spec:
+  type: ClusterIP
+  ports:
+    - port: 8181
+      targetPort: 8181
+      protocol: TCP
+      name: http
+  selector:
+    app: opa

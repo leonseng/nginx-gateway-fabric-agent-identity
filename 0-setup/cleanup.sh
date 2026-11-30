@@ -8,7 +8,7 @@ if [ -f "${ENV_FILE}" ]; then
 fi
 
 if [ -z "${CLUSTER_NAME}" ]; then
-    echo "ERROR: CLUSTER_NAME is not set"
+    echo "ERROR: CLUSTER_NAME is not set. Run 'cp .env.example .env' first."
     exit 1
 fi
 

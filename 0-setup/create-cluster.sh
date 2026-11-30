@@ -8,16 +8,8 @@ if [ -f "${ENV_FILE}" ]; then
 fi
 
 if [ -z "${CLUSTER_NAME}" ]; then
-    echo "ERROR: CLUSTER_NAME is not set"
+    echo "ERROR: CLUSTER_NAME is not set. Run 'cp .env.example .env' first."
     exit 1
-fi
-
-REGISTRY_NAME="${REGISTRY_NAME:-registry.localhost}"
-REGISTRY_PORT="${REGISTRY_PORT:-5111}"
-
-if ! k3d registry list | grep -q "^k3d-${REGISTRY_NAME} "; then
-    echo "Creating k3d registry 'k3d-${REGISTRY_NAME}' on port ${REGISTRY_PORT}..."
-    k3d registry create "${REGISTRY_NAME}" --port "${REGISTRY_PORT}"
 fi
 
 TLS_SAN_ARG=()
@@ -38,8 +30,8 @@ echo "Creating k3d cluster '${CLUSTER_NAME}'..."
 
 k3d cluster create "${CLUSTER_NAME}" \
     -p "8080:8080@loadbalancer" \
+    -p "8443:443@loadbalancer" \
     --k3s-arg "--disable=traefik@server:0" \
-    --registry-use "k3d-${REGISTRY_NAME}:${REGISTRY_PORT}" \
     "${TLS_SAN_ARG[@]}" \
     "${CA_CERT_ARG[@]}"
 
