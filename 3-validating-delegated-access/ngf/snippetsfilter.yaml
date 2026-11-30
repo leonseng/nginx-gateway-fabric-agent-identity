@@ -1,0 +1,14 @@
+# SnippetsFilter: enforce Demo 3's OPA delegation policy (demo3) on this route.
+# Reuses Demo 1's SnippetsPolicy/agent-identity and Demo 2's SnippetsPolicy/opa-authz —
+# the only change from Demo 2 is switching $opa_policy to "demo3".
+apiVersion: gateway.nginx.org/v1alpha1
+kind: SnippetsFilter
+metadata:
+  name: opa-authz
+  namespace: backend
+spec:
+  snippets:
+    - context: http.server.location
+      value: |
+        js_var $opa_policy "demo3";
+        js_access authz.authorize;
