@@ -1,0 +1,15 @@
+# SnippetsFilter: enforce Demo 2's OPA tool-scope policy (demo2) on this route.
+# The authz module and generic /opa-authz/ proxy are declared once at the Gateway level
+# by SnippetsPolicy/opa-authz (ngf/snippetspolicy.yaml); X-Client-SPIFFE-ID is forwarded
+# by Demo 1's SnippetsPolicy/agent-identity.
+apiVersion: gateway.nginx.org/v1alpha1
+kind: SnippetsFilter
+metadata:
+  name: opa-authz
+  namespace: backend
+spec:
+  snippets:
+    - context: http.server.location
+      value: |
+        js_var $opa_policy "demo2";
+        js_access authz.authorize;
